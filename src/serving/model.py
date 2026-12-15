@@ -52,12 +52,10 @@ class SentimentModel(Model):
     version = "1.0.0"
 
     POSITIVE = frozenset(
-        "good great excellent amazing love wonderful best fantastic happy "
-        "perfect brilliant superb delightful positive win".split()
+        ["good", "great", "excellent", "amazing", "love", "wonderful", "best", "fantastic", "happy", "perfect", "brilliant", "superb", "delightful", "positive", "win"]
     )
     NEGATIVE = frozenset(
-        "bad terrible awful hate worst horrible sad poor broken useless "
-        "disappointing negative fail buggy slow".split()
+        ["bad", "terrible", "awful", "hate", "worst", "horrible", "sad", "poor", "broken", "useless", "disappointing", "negative", "fail", "buggy", "slow"]
     )
 
     def __init__(self, latency_ms: float = 0.0) -> None:

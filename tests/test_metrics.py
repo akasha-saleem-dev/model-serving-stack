@@ -75,9 +75,8 @@ def test_labels_separate_series():
 
 def test_timer_records_even_when_block_raises():
     m = MetricsRegistry()
-    with pytest.raises(ValueError):
-        with m.timer("op"):
-            raise ValueError("boom")
+    with pytest.raises(ValueError), m.timer("op"):
+        raise ValueError("boom")
     assert m.snapshot()["histograms"]["op"]["count"] == 1
 
 

@@ -3,7 +3,10 @@ from .batching import BatchStats, DynamicBatcher, QueueFull, Request
 from .metrics import Histogram, MetricsRegistry, percentile
 from .model import EmbeddingModel, Model, SentimentModel
 from .reliability import (
-    AdmissionController, CircuitBreaker, CircuitOpen, CircuitState,
+    AdmissionController,
+    CircuitBreaker,
+    CircuitOpen,
+    CircuitState,
 )
 
 __version__ = "0.3.0"

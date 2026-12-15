@@ -19,9 +19,11 @@ def test_trips_after_threshold():
 
 def test_success_resets_consecutive_failures():
     cb = CircuitBreaker(failure_threshold=3)
-    cb.record_failure(); cb.record_failure()
+    cb.record_failure()
+    cb.record_failure()
     cb.record_success()
-    cb.record_failure(); cb.record_failure()
+    cb.record_failure()
+    cb.record_failure()
     assert cb.state is CircuitState.CLOSED
 
 
@@ -92,13 +94,15 @@ def test_release_frees_capacity():
 
 def test_release_never_goes_negative():
     ac = AdmissionController(max_concurrent=1)
-    ac.release(); ac.release()
+    ac.release()
+    ac.release()
     assert ac.in_flight == 0
 
 
 def test_utilisation_and_snapshot():
     ac = AdmissionController(max_concurrent=4)
-    ac.try_acquire(); ac.try_acquire()
+    ac.try_acquire()
+    ac.try_acquire()
     assert ac.utilisation == 0.5
     assert ac.snapshot()["admitted"] == 2
 

@@ -14,9 +14,10 @@ from __future__ import annotations
 import threading
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from queue import Empty, Full, Queue
-from typing import Any, Callable
+from typing import Any
 
 
 @dataclass
@@ -118,7 +119,7 @@ class DynamicBatcher:
         self._lock = threading.Lock()
 
     # --------------------------------------------------------------- control
-    def start(self) -> "DynamicBatcher":
+    def start(self) -> DynamicBatcher:
         if self._worker is not None:
             raise RuntimeError("batcher already started")
         self._stop.clear()
@@ -133,7 +134,7 @@ class DynamicBatcher:
             self._worker.join(timeout)
             self._worker = None
 
-    def __enter__(self) -> "DynamicBatcher":
+    def __enter__(self) -> DynamicBatcher:
         return self.start()
 
     def __exit__(self, *exc) -> None:
@@ -220,7 +221,7 @@ class DynamicBatcher:
                 raise ValueError(
                     f"batch_fn returned {len(results)} results for {len(batch)} requests"
                 )
-            for req, res in zip(batch, results):
+            for req, res in zip(batch, results, strict=True):
                 req.set_result(res)
         except Exception as exc:  # noqa: BLE001
             # One failure fails the whole batch. That is a genuine property of

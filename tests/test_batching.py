@@ -75,15 +75,15 @@ def test_batch_function_failure_fails_every_request_in_the_batch():
     def boom(payloads):
         raise ValueError("kernel panic")
 
-    with DynamicBatcher(boom, max_wait_ms=5) as b:
-        with pytest.raises(RuntimeError, match="kernel panic"):
-            b.submit("x")
+    with DynamicBatcher(boom, max_wait_ms=5) as b, \
+            pytest.raises(RuntimeError, match="kernel panic"):
+        b.submit("x")
 
 
 def test_wrong_result_count_is_detected():
-    with DynamicBatcher(lambda ps: ps[:-1] if len(ps) > 1 else [], max_wait_ms=5) as b:
-        with pytest.raises(RuntimeError, match="results for"):
-            b.submit("x")
+    with DynamicBatcher(lambda ps: ps[:-1] if len(ps) > 1 else [], max_wait_ms=5) as b, \
+            pytest.raises(RuntimeError, match="results for"):
+        b.submit("x")
 
 
 def test_queue_full_rejects_rather_than_blocking():
@@ -108,9 +108,8 @@ def test_submit_timeout_raises():
         time.sleep(5)
         return list(payloads)
 
-    with DynamicBatcher(never, max_wait_ms=1) as b:
-        with pytest.raises(TimeoutError):
-            b.submit("x", timeout=0.2)
+    with DynamicBatcher(never, max_wait_ms=1) as b, pytest.raises(TimeoutError):
+        b.submit("x", timeout=0.2)
 
 
 @pytest.mark.parametrize("bad", [dict(max_batch_size=0), dict(max_wait_ms=-1),
