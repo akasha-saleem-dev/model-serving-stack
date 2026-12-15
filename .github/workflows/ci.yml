@@ -19,7 +19,7 @@ jobs:
           cache: pip
       - run: pip install -e ".[dev]"
       - name: Lint
-        run: ruff check src tests
+        run: ruff check .
       - name: Test
         run: pytest --cov=src/serving --cov-report=term-missing
       - name: Benchmark smoke test

@@ -77,15 +77,22 @@ def run_config(max_batch_size: int, max_wait_ms: float, *, n_requests: int,
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--requests", type=int, default=600)
-    ap.add_argument("--concurrency", type=int, default=24)
+    ap.add_argument("--requests", type=int, default=24_000)
+    ap.add_argument("--concurrency", type=int, default=64)
     ap.add_argument("--batch-latency-ms", type=float, default=8.0,
                     help="simulated per-batch inference cost")
     args = ap.parse_args()
 
-    configs = [(1, 0.0), (4, 5.0), (8, 5.0), (16, 10.0), (32, 20.0), (64, 50.0)]
+    # The last two sizes deliberately exceed the default concurrency. A batch
+    # larger than the number of in-flight requests can never fill, so it always
+    # closes on the deadline instead of on size -- throughput stops improving
+    # and latency grows by exactly the wait you configured. That turnover is
+    # the most useful thing this benchmark shows, and it is invisible if every
+    # batch size is below concurrency.
+    configs = [(1, 0.0), (4, 5.0), (8, 5.0), (16, 10.0), (32, 20.0),
+               (64, 50.0), (128, 50.0), (256, 50.0)]
 
-    print(f"offered load: {args.requests} requests @ concurrency {args.concurrency}")
+    print(f"offered load: {args.requests:,} requests @ concurrency {args.concurrency}")
     print(f"per-batch model cost: {args.batch_latency_ms} ms (independent of batch size)\n")
 
     hdr = (f"{'batch':>6}{'wait_ms':>9}{'rps':>10}{'p50':>9}{'p95':>9}"
