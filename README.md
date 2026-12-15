@@ -23,29 +23,38 @@ This project is the layer that handles those four, ~900 lines, with 54 tests.
 
 ## Measured results
 
-`python benchmarks/batching_benchmark.py` — 480 requests, concurrency 24, per-batch
-model cost 8 ms (fixed regardless of batch size, as on a GPU):
+`python benchmarks/batching_benchmark.py` — **24,000 requests, concurrency 64**,
+per-batch model cost 8 ms (fixed regardless of batch size, as on a GPU):
 
 | max_batch | max_wait_ms | throughput | p50 | p95 | p99 | avg batch | fill rate |
 |----------:|------------:|-----------:|----:|----:|----:|----------:|----------:|
-| 1 (none)  |         0.0 |  112.9 rps | 212.35 | 215.15 | 216.02 | 1.00 | 1.00 |
-| 4         |         5.0 |  448.0 rps |  53.32 |  54.96 |  55.26 | 4.00 | 1.00 |
-| 8         |         5.0 |  849.0 rps |  26.63 |  27.78 |  28.18 | 7.87 | 0.97 |
-| **16**    |    **10.0** | **1218.5 rps** | **16.79** | **21.33** | **34.10** | **15.00** | **0.88** |
-| 32        |        20.0 |  722.5 rps |  31.13 |  47.29 |  50.60 | 24.00 | 0.00 |
-| 64        |        50.0 |  378.2 rps |  61.78 |  70.59 |  78.71 | 24.00 | 0.00 |
+| 1 (none)  |         0.0 |  108.4 rps | 571.83 | 643.98 | 897.72 | 1.00 | 1.00 |
+| 4         |         5.0 |  445.5 rps | 142.88 | 145.60 | 176.56 | 4.00 | 1.00 |
+| 8         |         5.0 |  889.8 rps |  71.45 |  73.32 |  87.42 | 8.00 | 1.00 |
+| 16        |        10.0 | 1782.2 rps |  35.76 |  36.67 |  38.94 | 16.00 | 1.00 |
+| 32        |        20.0 | 3556.5 rps |  17.91 |  18.69 |  19.87 | 32.00 | 1.00 |
+| **64**    |    **50.0** | **5039.1 rps** | **12.23** | **15.97** | **24.05** | **64.00** | **1.00** |
+| 128       |        50.0 |  966.3 rps |  63.41 |  81.09 |  87.70 | 64.00 | 0.00 |
+| 256       |        50.0 |  972.3 rps |  63.28 |  78.09 |  81.15 | 64.00 | 0.00 |
 
-**10.8× throughput, and p99 *improved* to 0.16×.** Both at once, because at batch
-size 1 the queue backs up under concurrency 24 and every request waits behind the
-whole backlog.
+**46× throughput, and p99 *improved* to 0.03×.** Both at once, because at batch size 1
+the queue backs up under concurrency 64 and every request waits behind the whole
+backlog.
 
-**The curve has a peak, and the `fill rate` column explains why.** At batch 32 and 64
-the fill rate is 0.00 — with only 24 concurrent clients those batches can *never*
-fill, so `max_wait_ms` is paid in full on every single batch and buys nothing.
-Throughput collapses from 1218 rps to 378.
+**The curve falls off a cliff, and the `fill rate` column explains why.** At batch 128
+and 256 the fill rate is 0.00 and `avg batch` stays pinned at 64 — with only 64
+concurrent clients those batches can *never* fill, so every batch closes on the
+deadline instead of on size. `max_wait_ms` is paid in full and buys nothing:
+throughput collapses 5039 → 966 rps and p50 goes from 12 ms to 63 ms, which is the
+50 ms wait plus the work.
 
-The practical lesson: **max_batch_size above your concurrency is actively harmful.**
-Tune it against real offered load, and watch fill rate, not just throughput.
+The practical lesson: **max_batch_size above your concurrency is actively harmful**,
+and the symptom is visible in fill rate long before anyone can explain the throughput
+number. Tune it against real offered load, and watch fill rate, not just throughput.
+
+Note the sweep deliberately runs two sizes past the concurrency limit. An earlier
+version of this benchmark stopped at batch 64 with concurrency 64, so every batch
+filled, the cliff never appeared, and the most useful thing here was invisible.
 
 ## Architecture
 
