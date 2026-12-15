@@ -1,0 +1,13 @@
+services:
+  serving:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      MAX_BATCH_SIZE: "16"
+      MAX_WAIT_MS: "10"
+      MAX_QUEUE_SIZE: "1000"
+      MAX_CONCURRENT: "64"
+      LOG_LEVEL: INFO
+    deploy:
+      resources:
+        limits: { cpus: "2.0", memory: 1G }
