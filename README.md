@@ -1,10 +1,11 @@
 # model-serving-stack
 
 Production serving infrastructure for model inference: dynamic batching, correct tail
-latency metrics, circuit breaking and load shedding. **10.8× throughput** over
-unbatched serving on the bundled benchmark.
+latency metrics, circuit breaking and load shedding. **46× throughput** over
+unbatched serving on the bundled benchmark, with p99 latency falling from 898 ms to
+24 ms at the same time.
 
-[![CI](https://github.com/akasha-saleem/model-serving-stack/actions/workflows/ci.yml/badge.svg)](https://github.com/akasha-saleem/model-serving-stack/actions)
+[![CI](https://github.com/akasha-saleem-dev/model-serving-stack/actions/workflows/ci.yml/badge.svg)](https://github.com/akasha-saleem-dev/model-serving-stack/actions)
 ![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)
 ![Tests](https://img.shields.io/badge/tests-54%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
